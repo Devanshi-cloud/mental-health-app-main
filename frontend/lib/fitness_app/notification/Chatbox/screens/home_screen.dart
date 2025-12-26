@@ -1,0 +1,58 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:best_flutter_ui_templates/fitness_app/notification/Chatbox/providers/chat_provider.dart';
+import 'package:best_flutter_ui_templates/fitness_app/notification/Chatbox/screens/chat_history_screen.dart';
+import 'package:best_flutter_ui_templates/fitness_app/notification/Chatbox/screens/chat_screen.dart';
+// profile screen removed from chat tabs per UX change
+import 'package:provider/provider.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  // list of screens (Profile removed)
+  final List<Widget> _screens = [
+    const ChatHistoryScreen(),
+    const ChatScreen(),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<ChatProvider>(
+      builder: (context, chatProvider, child) {
+        return Scaffold(
+          body: PageView(
+            controller: chatProvider.pageController,
+            children: _screens,
+            onPageChanged: (index) {
+              chatProvider.setCurrentIndex(newIndex: index);
+            },
+          ),
+          bottomNavigationBar: BottomNavigationBar(
+            currentIndex: chatProvider.currentIndex,
+            elevation: 0,
+            selectedItemColor: Theme.of(context).colorScheme.primary,
+            onTap: (index) {
+              chatProvider.setCurrentIndex(newIndex: index);
+              chatProvider.pageController.jumpToPage(index);
+            },
+            items: const [
+              BottomNavigationBarItem(
+                icon: Icon(Icons.history),
+                label: 'Lịch sử',
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(CupertinoIcons.chat_bubble),
+                label: 'Trò chuyện',
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
